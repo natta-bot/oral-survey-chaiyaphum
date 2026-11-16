@@ -14,6 +14,9 @@ sys.path.insert(0, str(APP_DIR))
 from core import AGES, Database, number, people, text  # noqa: E402
 
 
+from dashboard_analysis import valid_primary_decay  # noqa: E402
+
+
 def add_binary(bucket, name, value, allowed=(0, 1), predicate=lambda v: v == 1):
     value = number(value)
     if value in allowed:
@@ -52,6 +55,10 @@ def export(db_folder=None, target=None):
                     bucket["dental_sum"] += sum(values)
                     bucket["caries"] += int(sum(values) > 0)
             if age == "3":
+                decay = valid_primary_decay(row.get("ฟันน้ำนมผุ d (ซี่)"))
+                if decay is not None:
+                    bucket["untreated_den"] += 1
+                    bucket["untreated_num"] += int(decay > 0)
                 add_binary(bucket, "white", row.get("พบรอยขาว White spot"))
             elif age == "12":
                 add_binary(bucket, "fluor", row.get("ฟันตกกระ"))
