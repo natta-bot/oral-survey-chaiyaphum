@@ -79,10 +79,31 @@ function benchmarkPlot(metric,levels){
     <div class="bench-axis" aria-hidden="true">${[4,3,2,1,0].map(n=>`<span>${vmax*n/4}${metric.unit==='%'?'%':''}</span>`).join('')}</div>
     <div class="bench-columns" aria-hidden="true">${metric.values.map((v,i)=>`<div class="bench-column"><div class="bench-bar" style="--height:${v==null?0:100*v/vmax}%"><strong>${v===null?'—':benchmarkFormat(v,metric.unit)}</strong></div><small>${esc(levels[i].name)}</small></div>`).join('')}</div></div>`;
 }
+function benchmarkBrief(levels,metrics,count){
+  const [experience,free,untreated]=metrics;
+  const difference=(reference,i)=>{
+    const current=experience.values[0];
+    if(current==null||reference==null)return `${esc(levels[i+1].name)}: ไม่มีค่าเทียบ`;
+    const delta=Number((current-reference).toFixed(2));
+    const relation=delta<0?'ต่ำกว่า':delta>0?'สูงกว่า':'เท่ากับ';
+    return `${relation} ${esc(levels[i+1].name)} ${Math.abs(delta).toFixed(2)} จุดร้อยละ`;
+  };
+  const items=[experience,free,untreated].map(m=>`<div class="bench-brief-stat"><span>${esc(m.name)}</span><strong>${benchmarkFormat(m.values[0],m.unit)}</strong><small>ตัวหาร n=${fmt(m.n)}</small></div>`).join('');
+  return `<section class="bench-card bench-brief" aria-labelledby="benchBriefTitle">
+    <div class="bench-brief-head"><div><div class="bench-kicker">สรุปผลการสำรวจ</div><h2 id="benchBriefTitle">สรุปสำหรับผู้บริหาร</h2><p>สุขภาพช่องปากเด็กอายุ 3 ปี · ${esc(levels[0].name)}</p></div><span class="bench-brief-count">สำรวจ ${fmt(count)} คน</span></div>
+    <div class="bench-brief-stats">${items}</div>
+    <div class="bench-brief-grid">
+      <div><h3>ผลเทียบค่าอ้างอิง</h3><p>ร้อยละเด็กที่มีประสบการณ์ฟันผุใน ${esc(levels[0].name)}:</p><ul>${experience.values.slice(1).map((ref,i)=>`<li>${difference(ref,i)}</li>`).join('')}</ul></div>
+      <div><h3>ข้อเสนอเพื่อพิจารณา</h3><ol><li>ให้หน่วยสำรวจติดตามเด็กที่พบฟันผุแต่ยังไม่ได้รักษา และรายงานผลการติดตามแยกรายอำเภอ</li><li>ใช้ข้อมูลรายหน่วยประกอบการจัดลำดับพื้นที่ที่จะเสริมกิจกรรมป้องกันฟันผุ โดยดูความครบถ้วนและจำนวนผู้ตรวจควบคู่กัน</li></ol></div>
+    </div>
+    <p class="bench-brief-note">ผลนี้สะท้อนเฉพาะเด็กที่สำรวจ แต่ละตัวชี้วัดนับเฉพาะข้อมูลที่ใช้คำนวณได้ การสำรวจต่างปีและวิธีเก็บตัวอย่างอาจต่างกัน จึงใช้เทียบเชิงพรรณนาเท่านั้น</p>
+  </section>`;
+}
 function benchmark(){
   const {levels,metrics,count}=benchmarkData(),main=metrics[0],metric=metrics[benchmarkMetric];
   const caries=main.values[0],free=metrics[1].values[0];
   return `<div class="bench-dashboard">
+    ${benchmarkBrief(levels,metrics,count)}
     <section class="bench-card bench-toolbar"><div><h2>สุขภาพช่องปากเด็กอายุ 3 ปี</h2><p>${levels.map(l=>esc(l.name)).join(' → ')}</p></div>
       <div class="bench-tabs" role="group" aria-label="เลือกตัวชี้วัดสำหรับกราฟแท่ง">${['ประสบการณ์ฟันผุ','ปราศจากฟันผุ','ฟันผุยังไม่รักษา','dmft เฉลี่ย'].map((name,i)=>`<button type="button" data-bench-metric="${i}" aria-pressed="${i===benchmarkMetric}">${name}</button>`).join('')}</div></section>
     <div class="bench-mosaic">

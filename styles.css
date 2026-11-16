@@ -80,3 +80,12 @@ body{background:#FAF8FC}.sidebar{background:#ECE5F8;overflow-y:auto}.team-profil
 @media print{.bench-dashboard,.bench-card{box-shadow:none}.bench-tabs{display:none}.bench-card{break-inside:avoid}}
 
 .bench-column:nth-child(4) .bench-bar{background:linear-gradient(0deg,#b25289,#e5a1c5)}.bench-table :is(th,td):nth-child(2){background:#e8ecff}.bench-table :is(th,td) small{display:block;color:#626689}.bench-ring-empty{background:#e9e9f5}
+
+.bench-brief{margin-bottom:1.1rem;background:linear-gradient(145deg,#fff,#f4f4ff);padding:1.45rem}
+.bench-brief-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}.bench-brief-head h2{font-size:1.8rem;margin:.2rem 0}.bench-brief-head p{margin:0;color:#545b80}
+.bench-brief-count{border-radius:100px;background:#e8edff;color:#394588;font-weight:700;padding:.5rem .8rem;white-space:nowrap}
+.bench-brief-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.bench-brief-stat{display:flex;flex-direction:column;gap:.3rem;padding:.75rem .95rem;border-radius:1rem;background:#e9edff;color:#30365f}.bench-brief-stat:nth-child(2){background:#e5f6f4}.bench-brief-stat:nth-child(3){background:#f8eafa}
+.bench-brief-stat strong{font-size:2rem}.bench-brief-stat small,.bench-brief-note{color:#535977}.bench-brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;line-height:1.6}.bench-brief-grid h3{margin:.2rem 0;font-size:1.1rem}.bench-brief-grid p{margin:.2rem 0}.bench-brief-grid :is(ul,ol){margin:.35rem 0;padding-inline-start:1.55rem}.bench-brief-note{border-top:1px solid #dce0f2;margin:.7rem 0 0;padding-top:.65rem;font-size:.9rem;line-height:1.5}
+@media(max-width:620px){.bench-brief-grid{grid-template-columns:1fr}.bench-brief-head{flex-wrap:wrap}.bench-brief-stats{gap:.45rem}.bench-brief-stat{padding:.55rem}.bench-brief-stat strong{font-size:1.35rem}}
+@media print{.bench-brief{break-inside:avoid}}
