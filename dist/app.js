@@ -63,40 +63,37 @@ function exportIndicatorDetail(rows,age,key){const cfg=indicatorConfig(age,key),
 function openIndicatorDetail(age,key){const cfg=indicatorConfig(age,key),all=indicatorDetailRows(age,key),ageTitle=age==="3"?"เด็กปฐมวัย 3 ปี":"เด็ก 12 ปี",modal=document.createElement("div");modal.className="modal-backdrop";modal.innerHTML=`<section class="modal" role="dialog" aria-modal="true" aria-labelledby="indicatorTitle"><div class="modal-head"><div><h2 id="indicatorTitle">รายละเอียด ${cfg.title} · ${ageTitle}</h2><p>เกณฑ์ ${cfg.formula} • ข้อมูลสรุปแบบไม่ระบุตัวบุคคล</p></div><button class="modal-close" aria-label="ปิด">✕</button></div><div class="modal-tools"><input type="search" placeholder="ค้นหาอำเภอ ตำบล หรือหน่วยสำรวจ" aria-label="ค้นหารายละเอียด"><button class="secondary export-detail">ส่งออก CSV</button></div><div class="detail-summary"></div><div class="table-wrap detail-table"></div></section>`;document.body.appendChild(modal);const input=modal.querySelector("input"),table=modal.querySelector(".detail-table"),summary=modal.querySelector(".detail-summary");let shown=all;const draw=()=>{const q=input.value.trim().toLocaleLowerCase("th");shown=all.filter(r=>[r.district,r.tambon,r.unit,r.year].some(v=>String(v).toLocaleLowerCase("th").includes(q)));const total=shown.reduce((n,r)=>n+r.total,0),found=shown.reduce((n,r)=>n+r.found,0);summary.textContent=`พบ ${cfg.title} ${fmt(found)} คน จากข้อมูลที่ใช้คำนวณ ${fmt(total)} คน (${val(pct(found,total),1,"%")})`;table.innerHTML=`<table><thead><tr><th>อำเภอ</th><th>ตำบล</th><th>หน่วยสำรวจ</th><th>ปี พ.ศ.</th><th>ทั้งหมด</th><th>จำนวนที่พบ</th><th>ร้อยละ</th></tr></thead><tbody>${shown.map(r=>`<tr class="${r.found?"highlight":""}"><td>${esc(r.district)}</td><td>${esc(r.tambon)}</td><td>${esc(r.unit)}</td><td>${esc(r.year)}</td><td>${fmt(r.total)}</td><td>${fmt(r.found)}</td><td>${r.rate.toFixed(1)}%</td></tr>`).join("")||'<tr><td colspan="7">ไม่พบข้อมูล</td></tr>'}</tbody></table>`};draw();input.addEventListener("input",draw);modal.querySelector(".export-detail").onclick=()=>exportIndicatorDetail(shown,age,key);const close=()=>modal.remove();modal.querySelector(".modal-close").onclick=close;modal.addEventListener("click",e=>{if(e.target===modal)close()});modal.addEventListener("keydown",e=>{if(e.key==="Escape")close()});input.focus()}
 function policy(){const rows=filtered(true).filter(r=>state.age==="all"||r.age===state.age),s=sum(rows),s3=sum(rows.filter(r=>r.age==="3")),s12=sum(rows.filter(r=>r.age==="12")),s60=sum(rows.filter(r=>r.age==="60-74"));const scope=state.age==="all"?"ทั้ง 3 กลุ่มวัย":state.age+" ปี";const what=state.age==="3"?[`ตรวจเด็ก 3 ปี ${fmt(s3.n)} คน`,`ปราศจากฟันผุ ${val(s3.dental_den?100-pct(s3.caries,s3.dental_den):null,1,"%")}`,`พบ White Spot ${val(pct(s3.white_num,s3.white_den),1,"%")}`]:state.age==="12"?[`ตรวจเด็ก 12 ปี ${fmt(s12.n)} คน`,`DMFT เฉลี่ย ${val(s12.dental_den?s12.dental_sum/s12.dental_den:null)}`,`ทำพฤติกรรม 2-2-2 ครบ ${val(pct(s12.brush_num,s12.brush_den),1,"%")}`]:state.age==="60-74"?[`ตรวจผู้สูงอายุ ${fmt(s60.n)} คน`,`ฟันแท้ใช้งานเฉลี่ย ${val(s60.teeth_den?s60.teeth_sum/s60.teeth_den:null,1," ซี่")}`,`มีฟันใช้งาน ≥20 ซี่ ${val(pct(s60.teeth20,s60.teeth_den),1,"%")}`]:[`ข้อมูลสะสม ${fmt(s.n)} คน`,`เด็ก 3 ปีปราศจากฟันผุ ${val(s3.dental_den?100-pct(s3.caries,s3.dental_den):null,1,"%")}`,`เด็ก 12 ปี DMFT เฉลี่ย ${val(s12.dental_den?s12.dental_sum/s12.dental_den:null)}`,`ผู้สูงอายุมีฟันใช้งาน ≥20 ซี่ ${val(pct(s60.teeth20,s60.teeth_den),1,"%")}`];return `<div class="hint">ขอบเขต: ${scope} • อำเภอ ${state.district||"ทั้งหมด"}</div><section class="policy-stack"><article class="card insight what"><h2>■ WHAT? สถานการณ์และข้อมูลสำคัญที่พบ</h2><ul>${what.map(x=>`<li>${x}</li>`).join("")}</ul></article><article class="card insight so"><h2>● SO WHAT? การตีความและผลกระทบ</h2><ul><li>ข้อมูลช่วยชี้พื้นที่และกลุ่มวัยที่ควรได้รับการติดตามก่อน โดยพิจารณาทั้งภาระโรคและความครบถ้วนของข้อมูล</li><li>ควรใช้พฤติกรรมและสภาพแวดล้อมร่วมกับผลตรวจ เพื่อกำหนดมาตรการที่ตรงกับบริบทของพื้นที่</li><li>ผลเป็นสถิติเชิงพรรณนาจากผู้ที่ได้รับการสำรวจ ไม่ได้ยืนยันเหตุและผล</li></ul></article><article class="card insight now"><h2>▶ NOW WHAT? ข้อเสนอแนะเชิงนโยบายและการขับเคลื่อน</h2><ul><li>จัดทำบัญชีพื้นที่เสี่ยงและติดตามตัวชี้วัดรายไตรมาสในระดับอำเภอ</li><li>เร่งมาตรการแปรงฟันคุณภาพ ลดหวาน และส่งต่อผู้ที่พบปัญหาเข้าสู่บริการ</li><li>ตรวจความครบถ้วนของข้อมูลก่อนใช้ประกอบการจัดสรรทรัพยากรหรือประเมินผล</li></ul></article></section>`}
 function dataCenter(){return `<article class="card notice"><h2>ศูนย์จัดการข้อมูลและส่งออก</h2><p>เว็บไซต์นี้เผยแพร่เฉพาะข้อมูลสรุปแบบไม่ระบุตัวบุคคลจากฐานข้อมูลล่าสุด เพื่อการติดตามผลและนำเสนอผู้บริหาร</p><p>การนำเข้าไฟล์ Excel การตรวจข้อมูลซ้ำ และการแก้ไขข้อมูลต้นฉบับ ให้ดำเนินการผ่านโปรแกรม Oral Survey บนเครื่อง แล้วจึงเผยแพร่เว็บไซต์ฉบับใหม่</p><button class="primary" id="csvBtn">ส่งออกข้อมูลสรุป CSV</button></article>`}
-let benchmarkMetric=0,benchmarkYear="";
+let benchmarkMetric=0;
 function benchmarkData(){
-  const rows=DATA.filter(r=>r.age==="3");
-  const years=[...new Set(rows.map(r=>r.year).filter(y=>y&&y!=="ไม่ระบุ"))].sort().reverse();
-  const total=sum(rows.filter(r=>!benchmarkYear||r.year===benchmarkYear));
+  const total=sum(DATA.filter(r=>r.age==="3"&&r.year===BENCHMARKS.current_year));
   const dental=total.dental_den||0,decay=total.untreated_den||0,affected=total.caries||0;
   const current=[pct(affected,dental),pct(dental-affected,dental),pct(total.untreated_num||0,decay),dental?(total.dental_sum||0)/dental:null];
-  const levels=[{name:"ผลงานล่าสุด",year:benchmarkYear||"ทุกปีในระบบ"},...BENCHMARKS.levels];
+  const levels=[BENCHMARKS.current_level,...BENCHMARKS.levels];
   const metrics=BENCHMARKS.metrics.map((m,i)=>({...m,values:[current[i],...m.values],n:i===2?decay:dental}));
-  return {metrics,levels,years,count:total.n||0};
+  return {metrics,levels,count:total.n||0};
 }
 const benchmarkFormat=(value,unit)=>value==null?'ไม่มีค่าเทียบ':new Intl.NumberFormat('th-TH',{minimumFractionDigits:1,maximumFractionDigits:2}).format(value)+unit;
 function benchmarkPlot(metric,levels){
   const vmax=metric.unit==='%'?100:Math.max(1,Math.ceil(Math.max(...metric.values.filter(v=>v!=null))));
   return `<div class="bench-plot" role="img" aria-label="${esc(metric.name+': '+levels.map((l,i)=>l.name+' '+benchmarkFormat(metric.values[i],metric.unit)).join(', '))}">
     <div class="bench-axis" aria-hidden="true">${[4,3,2,1,0].map(n=>`<span>${vmax*n/4}${metric.unit==='%'?'%':''}</span>`).join('')}</div>
-    <div class="bench-columns" aria-hidden="true">${metric.values.map((v,i)=>`<div class="bench-column"><div class="bench-bar" style="--height:${v==null?0:100*v/vmax}%"><strong>${v===null?'—':benchmarkFormat(v,metric.unit)}</strong></div><small>${['ล่าสุด','ชัยภูมิ','เขต 9','ประเทศ'][i]}</small></div>`).join('')}</div></div>`;
+    <div class="bench-columns" aria-hidden="true">${metric.values.map((v,i)=>`<div class="bench-column"><div class="bench-bar" style="--height:${v==null?0:100*v/vmax}%"><strong>${v===null?'—':benchmarkFormat(v,metric.unit)}</strong></div><small>${esc(levels[i].name)}</small></div>`).join('')}</div></div>`;
 }
 function benchmark(){
-  const {levels,metrics,years,count}=benchmarkData(),main=metrics[0],metric=metrics[benchmarkMetric];
+  const {levels,metrics,count}=benchmarkData(),main=metrics[0],metric=metrics[benchmarkMetric];
   const caries=main.values[0],free=metrics[1].values[0];
   return `<div class="bench-dashboard">
-    <section class="bench-card bench-toolbar"><div><h2>สุขภาพช่องปากเด็กอายุ 3 ปี</h2><p>ผลงานล่าสุด → ชัยภูมิ 2567 → เขตสุขภาพที่ 9 → ประเทศ</p>
-      <label class="bench-period">ปีของข้อมูลในระบบ <select id="benchYear"><option value="">ข้อมูลในระบบทั้งหมด</option>${years.map(y=>`<option value="${esc(y)}"${y===benchmarkYear?' selected':''}>${esc(y)}</option>`).join('')}</select></label></div>
+    <section class="bench-card bench-toolbar"><div><h2>สุขภาพช่องปากเด็กอายุ 3 ปี</h2><p>${levels.map(l=>esc(l.name)).join(' → ')}</p></div>
       <div class="bench-tabs" role="group" aria-label="เลือกตัวชี้วัดสำหรับกราฟแท่ง">${['ประสบการณ์ฟันผุ','ปราศจากฟันผุ','ฟันผุยังไม่รักษา','dmft เฉลี่ย'].map((name,i)=>`<button type="button" data-bench-metric="${i}" aria-pressed="${i===benchmarkMetric}">${name}</button>`).join('')}</div></section>
     <div class="bench-mosaic">
-      <section class="bench-card bench-main"><div class="bench-kicker">ผลงานล่าสุดเทียบ 3 ระดับ</div><h2>${metric.name}</h2>${benchmarkPlot(metric,levels)}<p class="bench-note">— หมายถึงไม่มีค่าเทียบ</p></section>
-      <section class="bench-card bench-share"><div class="bench-kicker">ข้อมูลสำรวจในระบบ</div><h2>สัดส่วนประสบการณ์ฟันผุ</h2>
+      <section class="bench-card bench-main"><div class="bench-kicker">เปรียบเทียบชัยภูมิ ปี 2569 กับค่าอ้างอิง</div><h2>${metric.name}</h2>${benchmarkPlot(metric,levels)}<p class="bench-note">— หมายถึงไม่มีค่าเทียบ</p></section>
+      <section class="bench-card bench-share"><div class="bench-kicker">${esc(levels[0].name)}</div><h2>สัดส่วนประสบการณ์ฟันผุ</h2>
         <div class="bench-ring${caries==null?' bench-ring-empty':''}" style="--share:${caries??0}%" role="img" aria-label="มีประสบการณ์ฟันผุ ${benchmarkFormat(caries,'%')} ปราศจากประสบการณ์ฟันผุ ${benchmarkFormat(free,'%')}"><span><strong>${free==null?'—':benchmarkFormat(free,'%')}</strong><small>ปราศจากฟันผุ</small></span></div>
         <div class="bench-legend"><div><i></i> ปราศจากฟันผุ <b>${benchmarkFormat(free,'%')}</b></div><div><i></i> มีประสบการณ์ฟันผุ <b>${benchmarkFormat(caries,'%')}</b></div></div><p class="bench-note">ตัวหาร n=${fmt(main.n)}</p></section>
-      <section class="bench-card bench-feature"><div class="bench-kicker">ข้อมูลสำรวจในระบบ</div><h2>ฟันผุที่ยังไม่ได้รักษา</h2><div class="bench-hero-value"><small>เด็กอายุ 3 ปี</small><strong>${metrics[2].values[0]==null?'—':benchmarkFormat(metrics[2].values[0],'%')}</strong></div><p class="bench-note">ตัวหาร n=${fmt(metrics[2].n)} • นับเมื่อ d &gt; 0</p></section>
+      <section class="bench-card bench-feature"><div class="bench-kicker">${esc(levels[0].name)}</div><h2>ฟันผุที่ยังไม่ได้รักษา</h2><div class="bench-hero-value"><small>เด็กอายุ 3 ปี</small><strong>${metrics[2].values[0]==null?'—':benchmarkFormat(metrics[2].values[0],'%')}</strong></div><p class="bench-note">ตัวหาร n=${fmt(metrics[2].n)} • นับเมื่อ d &gt; 0</p></section>
       <section class="bench-card bench-data"><div class="bench-kicker">ข้อมูลในระบบและรายงานอ้างอิง</div><h2>ตารางเปรียบเทียบตัวชี้วัด</h2>
         <div class="bench-table"><table><thead><tr><th scope="col">ตัวชี้วัด</th>${levels.map((l,i)=>`<th scope="col">${l.name}<small>${esc(l.year)}${i===0?' • '+fmt(count)+' คน':''}</small></th>`).join('')}</tr></thead><tbody>${metrics.map(m=>`<tr><th scope="row">${m.name}</th>${m.values.map((v,i)=>`<td>${benchmarkFormat(v,m.unit)}${i===0?'<small>n='+fmt(m.n)+'</small>':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
-      <section class="bench-card bench-gap"><div class="bench-kicker">ส่วนต่างจากผลงานล่าสุด</div><h2>ประสบการณ์ฟันผุเทียบค่าอ้างอิง</h2>
+      <section class="bench-card bench-gap"><div class="bench-kicker">ส่วนต่างจากชัยภูมิ ปี 2569</div><h2>ประสบการณ์ฟันผุเทียบค่าอ้างอิง</h2>
         ${main.values.slice(1).map((v,i)=>{
           const gap=caries==null||v==null?null:Number((caries-v).toFixed(2));
           const name=levels[i+1].name;
@@ -104,15 +101,10 @@ function benchmark(){
         }).join('')}
         <p class="bench-note">เปรียบเทียบข้อมูลคนละปี</p></section>
     </div>
-    <details class="bench-card bench-sources"><summary>แหล่งข้อมูลและข้อควรอ่าน</summary><ol><li>ผลงานล่าสุด: ข้อมูลเด็กอายุ 3 ปีในฐานข้อมูลที่เผยแพร่บนเว็บ เลือกดูตามปีที่ระบุได้</li>${levels.slice(1).map(l=>`<li>${l.name}: ${l.source}</li>`).join('')}</ol><ul><li>ฟันผุที่ยังไม่ได้รักษาใช้ d &gt; 0 โดยนับเฉพาะค่า d ที่เป็นจำนวนเต็ม 0–20</li>${BENCHMARKS.notes.map(n=>`<li>${n}</li>`).join('')}</ul></details>
+    <details class="bench-card bench-sources"><summary>แหล่งข้อมูลและข้อควรอ่าน</summary><ol>${levels.map(l=>`<li>${l.name}: ${l.source}</li>`).join('')}</ol><ul><li>ฟันผุที่ยังไม่ได้รักษาใช้ d &gt; 0 โดยนับเฉพาะค่า d ที่เป็นจำนวนเต็ม 0–20</li>${BENCHMARKS.notes.map(n=>`<li>${n}</li>`).join('')}</ul></details>
   </div>`;
 }
 function bindBenchmark(){
-  document.querySelector('#benchYear').addEventListener('change',event=>{
-    benchmarkYear=event.target.value;
-    render();
-    document.querySelector('#benchYear').focus();
-  });
   document.querySelectorAll('[data-bench-metric]').forEach(button=>button.addEventListener('click',()=>{
     benchmarkMetric=Number(button.dataset.benchMetric);
     const {metrics,levels}=benchmarkData(),metric=metrics[benchmarkMetric];
