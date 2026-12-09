@@ -95,7 +95,7 @@ function benchmarkBrief(levels,metrics,count,ageName,actions){
   };
   const items=metrics.slice(0,3).map(m=>`<div class="bench-brief-stat"><span>${esc(m.name)}</span><strong>${benchmarkFormat(m.values[0],m.unit)}</strong><small>ตัวหาร n=${fmt(m.n)}</small></div>`).join('');
   return `<section class="bench-card bench-brief" aria-labelledby="benchBriefTitle">
-    <div class="bench-brief-head"><div><div class="bench-kicker">สรุปผลการสำรวจ</div><h2 id="benchBriefTitle">สรุปสำหรับผู้บริหาร</h2><p>สุขภาพช่องปาก${esc(ageName)} · ${esc(levels[0].name)}</p></div><span class="bench-brief-count">สำรวจ ${fmt(count)} คน</span></div>
+    <div class="bench-brief-head"><div><div class="bench-kicker" id="benchBriefTitle">สรุปผลการสำรวจ</div><p>สุขภาพช่องปาก${esc(ageName)} · ${esc(levels[0].name)}</p></div><span class="bench-brief-count">สำรวจ ${fmt(count)} คน</span></div>
     <div class="bench-brief-stats">${items}</div>
     <div class="bench-brief-grid">
       <div><h3>ผลเทียบค่าอ้างอิง</h3><p>${esc(experience.name)} ใน ${esc(levels[0].name)}:</p><ul>${experience.values.slice(1).map((ref,i)=>`<li>${difference(ref,i)}</li>`).join('')}</ul></div>
