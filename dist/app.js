@@ -1,7 +1,7 @@
 function clayKind(title){if(/Cavity/.test(title))return "shield";if(/Caries|ปราศจาก/.test(title))return "caries";if(/White/.test(title))return "white-spot";if(/dmft|DMFT/.test(title))return "dmft";if(/ตกกระ/.test(title))return "fluorosis";if(/เหงือก/.test(title))return "gum";if(/2-2-2|2–2–2|แปรง/.test(title))return "brushing";if(/คู่สบ/.test(title))return "posterior";if(/ฟันเทียม/.test(title))return "denture";if(/20/.test(title))return "heart";if(/ฟันแท้|ฟันใช้งาน/.test(title))return "functional";if(/จำนวนเด็ก|ได้รับการตรวจ/.test(title))return "students";if(/จุดสำรวจ/.test(title))return "location";if(/อำเภอที่/.test(title))return "district";if(/คำนวณ/.test(title))return "valid-records";return "count"}
 const TARGETS={"3":30,"12":20,"60-74":22};
 const COLORS=["#a783ca","#eea899","#8cb9a2","#e2b85c"];
-const state={view:"overview",age:"all",district:"",unit:"",query:""};
+const state={view:"benchmark",age:"all",district:"",unit:"",query:""};
 let DATA=[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
