@@ -14,6 +14,7 @@ sys.path.insert(0, str(APP_DIR))
 from core import AGES, Database, number, people, text  # noqa: E402
 
 
+from overview_analysis import overview_contributions
 from dashboard_analysis import valid_benchmark_decay  # noqa: E402
 
 
@@ -41,6 +42,8 @@ def export(db_folder=None, target=None):
             year = text(row.get("ปีการศึกษา พ.ศ.") or row.get("ปีสำรวจ พ.ศ.") or row.get("_ปี")) or "ไม่ระบุ"
             bucket = buckets[(age, district, tambon, unit, year)]
             bucket["n"] += 1
+            for key, value in overview_contributions(age, row).items():
+                bucket[key] += value
 
             if age in ("3", "12"):
                 keys = (("ฟันน้ำนมผุ d (ซี่)", "ฟันน้ำนมถอน m (ซี่)", "ฟันน้ำนมอุด f (ซี่)") if age == "3" else ("ฟันแท้ผุ D (ซี่)", "ฟันแท้ถอน M (ซี่)", "ฟันแท้อุด F (ซี่)"))
