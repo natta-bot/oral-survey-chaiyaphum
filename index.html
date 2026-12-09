@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#c9b4df">
   <title>Oral Survey | สำรวจสุขภาพช่องปาก</title>
-  <link rel="stylesheet" href="styles.css?v=benchmark25">
+  <link rel="stylesheet" href="styles.css?v=benchmark26">
 </head>
 <body>
   <div class="app-shell">
@@ -15,8 +15,8 @@
       <div class="brand-sub">ระบบสำรวจสุขภาพช่องปาก</div>
       <div class="nav-label">เมนูหลัก</div>
       <nav id="nav">
-        <button class="nav-item active" data-view="overview"><img src="assets/clay/home.svg" alt=""> ภาพรวมระดับพื้นที่</button>
-        <button class="nav-item" data-view="benchmark"><img src="assets/clay/dmft.svg" alt=""> แดชบอร์ดวิเคราะห์ข้อมูล</button>
+        <button class="nav-item" data-view="overview"><img src="assets/clay/home.svg" alt=""> ภาพรวมระดับพื้นที่</button>
+        <button class="nav-item active" data-view="benchmark"><img src="assets/clay/dmft.svg" alt=""> แดชบอร์ดวิเคราะห์ข้อมูล</button>
         <button class="nav-item" data-view="policy"><img src="assets/clay/star.svg" alt=""> สรุปผลเชิงนโยบาย</button>
         <button class="nav-item" data-view="coverage"><img src="assets/clay/clipboard.svg" alt=""> การมีข้อมูลแต่ละอำเภอ</button>
         <section class="age-nav-group" aria-label="กลุ่มอายุ"><div class="age-nav-heading">กลุ่มอายุ</div>
@@ -37,7 +37,7 @@
       <header class="topbar">
         <div>
           <div class="eyebrow">ORAL HEALTH / SURVEY DASHBOARD</div>
-          <h1 id="pageTitle">ภาพรวมระดับพื้นที่</h1>
+          <h1 id="pageTitle">แดชบอร์ดวิเคราะห์ข้อมูล</h1>
         </div>
         <div class="header-actions">
           <span class="data-badge">● ข้อมูลแบบไม่ระบุตัวบุคคล</span>
@@ -45,7 +45,7 @@
         </div>
       </header>
 
-      <section class="filters" aria-label="ตัวกรองข้อมูล">
+      <section class="filters benchmark-hidden" aria-label="ตัวกรองข้อมูล">
         <label>กลุ่มอายุ<select id="ageFilter"><option value="all">ทั้งหมด</option><option value="3">เด็กปฐมวัย 3 ปี</option><option value="12">เด็ก 12 ปี</option><option value="60-74">ผู้สูงอายุ 60–74 ปี</option></select></label>
         <label>อำเภอ<select id="districtFilter"></select></label>
         <label>หน่วยสำรวจ<select id="unitFilter"></select></label>
@@ -59,6 +59,6 @@
   </div>
   <div class="zoom-control"><label for="zoom">ขนาดหน้าจอ</label><select id="zoom"></select></div>
   <script src="benchmarks.js?v=3"></script>
-  <script src="app.js?v=benchmark25"></script>
+  <script src="app.js?v=benchmark26"></script>
 </body>
 </html>
